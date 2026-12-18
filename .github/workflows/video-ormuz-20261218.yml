@@ -1,0 +1,90 @@
+name: Video especial — tensión en el estrecho de Ormuz (borrador)
+
+on:
+  push:
+    paths:
+      - ".github/video-requests/ormuz-2026-12-18.json"
+
+permissions:
+  contents: read
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade pillow edge-tts CairoSVG
+
+      - name: Crear video con la voz habitual de Mundo al Día
+        env:
+          MUNDO_AL_DIA_TTS_VOICE: es-MX-JorgeNeural
+          MUNDO_AL_DIA_TTS_RATE: "-8%"
+        run: |
+          set -euo pipefail
+          python scripts/create_video_draft.py \
+            --title "ALERTA INTERNACIONAL: reportan ataques contra ocho buques petroleros" \
+            --summary "Fuentes de seguridad marítima citadas por Reuters informaron que al menos ocho buques petroleros fueron atacados en incidentes registrados en Oriente Medio durante 24 horas. Seis transportaban petróleo crudo. La cifra corresponde a distintos puntos de la región, no únicamente al estrecho de Ormuz. Irán afirmó que dos petroleros se incendiaron tras impactar minas navales al este del estrecho, pero Reuters no pudo verificar independientemente esa afirmación." \
+            --narration "Alerta internacional. La tensión en Oriente Medio vuelve a encender las alarmas. Fuentes de seguridad marítima citadas por Reuters informaron que al menos ocho buques petroleros fueron atacados en distintos incidentes en la región durante un período de 24 horas. Seis de ellos transportaban petróleo crudo. La Guardia Revolucionaria de Irán afirmó que dos petroleros se incendiaron después de impactar minas navales al este del estrecho de Ormuz. Sin embargo, Reuters no pudo verificar independientemente esa versión. Los incidentes elevan la preocupación por la seguridad de una de las rutas marítimas más importantes para el comercio energético mundial. ¿Crees que esta escalada podría provocar una nueva crisis del petróleo? Déjanos tu opinión. Mundo al Día. El mundo, al día." \
+            --source-url "https://www.japantimes.co.jp/news/2026/12/18/world/iran-eight-tankers-one-day/"
+
+      - name: Convertir a MP4 compatible con iPhone
+        run: |
+          set -euo pipefail
+          input="video-draft-output/mundo-al-dia-video-original.mp4"
+          output="video-draft-output/mundo-al-dia-video-compatible.mp4"
+          test -s "$input"
+          ffmpeg -y -i "$input" \
+            -c:v libx264 -profile:v baseline -level 4.0 -pix_fmt yuv420p \
+            -r 30 -crf 23 -preset medium \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -movflags +faststart "$output"
+          mv "$output" "$input"
+
+      - name: Añadir fuentes editoriales
+        run: |
+          cat > video-draft-output/FUENTES.txt <<'EOF'
+          FUENTES DE LA NOTICIA
+          Reuters, 17 de diciembre de 2026:
+          https://www.reuters.com/world/iran-says-two-tankers-hit-mines-during-oil-transfers-part-new-hormuz-management-2026-12-17/
+          Reuters republicado por The Japan Times, 18 de diciembre de 2026:
+          https://www.japantimes.co.jp/news/2026/12/18/world/iran-eight-tankers-one-day/
+          Al Jazeera, seguimiento del 18 de diciembre de 2026:
+          https://www.aljazeera.com/news/liveblog/2026/12/18/iran-war-live-eight-oil-tankers-hit-in-hormuz-in-record-single-day-toll
+          NOTA: las imágenes extraídas del artículo requieren revisión de derechos antes de publicar.
+          EOF
+
+      - name: Verificación técnica del MP4
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          video = Path("video-draft-output/mundo-al-dia-video-original.mp4")
+          assert video.is_file() and video.stat().st_size > 10000, "MP4 ausente o demasiado pequeño."
+          info = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)
+          ], text=True))
+          vs = [s for s in info["streams"] if s.get("codec_type") == "video"]
+          aus = [s for s in info["streams"] if s.get("codec_type") == "audio"]
+          assert vs and aus, "Falta pista de vídeo o audio."
+          assert (vs[0]["width"], vs[0]["height"]) == (1080, 1920), "Formato vertical incorrecto."
+          assert vs[0]["codec_name"] == "h264" and vs[0]["pix_fmt"] == "yuv420p"
+          assert aus[0]["codec_name"] == "aac"
+          print("MP4 verificado:", info["format"].get("duration"), "segundos; 1080x1920; H.264/AAC.")
+          PY
+
+      - name: Guardar video como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mundo-al-dia-ormuz-video-2026-12-18
+          path: video-draft-output/
+          if-no-files-found: error
+          retention-days: 7
