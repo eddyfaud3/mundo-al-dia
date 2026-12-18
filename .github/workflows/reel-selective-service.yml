@@ -1,0 +1,41 @@
+name: Crear Reel — Registro Selective Service EE. UU.
+
+on:
+  push:
+    branches:
+      - video/selective-service-reel-2026-12
+    paths:
+      - ".github/workflows/reel-selective-service.yml"
+      - "scripts/create_selective_service_reel.py"
+      - "public/logo-mundo-al-dia.svg"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar FFmpeg y dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install pillow requests CairoSVG
+          python -m pip install edge-tts
+
+      - name: Crear Reel vertical de 60 segundos
+        run: python scripts/create_selective_service_reel.py
+
+      - name: Verificar MP4 y guardar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: mundo-al-dia-selective-service-reel
+          path: video-selective-service/
+          if-no-files-found: error
+          retention-days: 7
