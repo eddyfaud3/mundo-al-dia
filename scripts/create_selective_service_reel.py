@@ -17,28 +17,28 @@ HEADERS = {"User-Agent": "MundoAlDiaReelBot/1.0 (editorial video draft)"}
 
 SCENES = [
     {
-        "query": "United States Capitol building Washington DC",
+        "file": "Capitol washington dc.jpg",
         "duration": 10,
         "eyebrow": "ÚLTIMA HORA · ESTADOS UNIDOS",
         "headline": "CAMBIA EL REGISTRO MILITAR",
         "body": "Un nuevo sistema de inscripción automática entra en implementación.",
     },
     {
-        "query": "young men United States group college students",
+        "file": "A group of male volunteers.jpg",
         "duration": 15,
         "eyebrow": "¿A QUIÉNES ALCANZA?",
         "headline": "HOMBRES DE 18 A 25 AÑOS",
         "body": "El sistema Selective Service utilizará datos federales para registrar a los hombres elegibles.",
     },
     {
-        "query": "United States Army soldiers training",
+        "file": "Recruit being trained.jpg",
         "duration": 20,
         "eyebrow": "ACLARACIÓN IMPORTANTE",
         "headline": "REGISTRARSE NO ES SER RECLUTADO",
         "body": "La inscripción no significa que una persona vaya a ingresar al Ejército. EE. UU. no tiene actualmente un reclutamiento obligatorio activo.",
     },
     {
-        "query": "United States flag waving",
+        "file": "United States Flag.jpg",
         "duration": 15,
         "eyebrow": "MUNDO AL DÍA",
         "headline": "¿QUÉ OPINAS DE ESTA MEDIDA?",
@@ -86,46 +86,40 @@ def allowed_license(meta):
              meta.get("UsageTerms", {}).get("value", "")).lower()
     return any(x in value for x in ["public domain", "cc0", "cc by", "cc-by", "cc by-sa", "cc-by-sa"])
 
-def find_commons_image(query, index):
+def find_commons_image(file_title, index):
     params = {
-        "action": "query", "format": "json", "generator": "search",
-        "gsrsearch": query, "gsrnamespace": 6, "gsrlimit": 30,
+        "action": "query", "format": "json", "titles": f"File:{file_title}",
         "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 1600,
     }
     response = requests.get(API, params=params, headers=HEADERS, timeout=30)
     response.raise_for_status()
     pages = response.json().get("query", {}).get("pages", {})
-    candidates = sorted(pages.values(), key=lambda p: p.get("title", ""))
-    for page in candidates:
+    for page in pages.values():
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata", {})
         if not allowed_license(meta):
-            continue
+            raise RuntimeError(f"La licencia no está permitida para la imagen: {file_title}")
         url = info.get("thumburl") or info.get("url")
         if not url:
             continue
-        try:
-            data = requests.get(url, headers=HEADERS, timeout=30)
-            data.raise_for_status()
-            path = OUT / f"commons_scene_{index}.jpg"
-            path.write_bytes(data.content)
-            with Image.open(path) as im:
-                im.verify()
-            with Image.open(path) as im:
-                if im.width < 700 or im.height < 400:
-                    path.unlink(missing_ok=True)
-                    continue
-            return {
-                "file": page.get("title"),
-                "url": info.get("descriptionurl"),
-                "image_url": url,
-                "license": meta.get("LicenseShortName", {}).get("value", "Licencia abierta"),
-                "artist": meta.get("Artist", {}).get("value", "Consultar ficha"),
-                "path": str(path),
-            }
-        except Exception:
-            continue
-    raise RuntimeError(f"No se encontró una fotografía adecuada con licencia abierta para: {query}")
+        data = requests.get(url, headers=HEADERS, timeout=30)
+        data.raise_for_status()
+        path = OUT / f"commons_scene_{index}.jpg"
+        path.write_bytes(data.content)
+        with Image.open(path) as im:
+            im.verify()
+        with Image.open(path) as im:
+            if im.width < 500 or im.height < 300:
+                raise RuntimeError(f"La imagen es demasiado pequeña: {file_title}")
+        return {
+            "file": page.get("title"),
+            "url": info.get("descriptionurl"),
+            "image_url": url,
+            "license": meta.get("LicenseShortName", {}).get("value", "Consultar ficha"),
+            "artist": meta.get("Artist", {}).get("value", "Consultar ficha"),
+            "path": str(path),
+        }
+    raise RuntimeError(f"No se encontró el archivo de Wikimedia Commons: {file_title}")
 
 def draw_scene(scene, photo_path, index, logo_path):
     photo = Image.open(photo_path).convert("RGB")
@@ -171,8 +165,8 @@ def main():
     cairosvg.svg2png(url=str(logo_svg), write_to=str(logo_png), output_width=900, output_height=330)
     credits, scene_paths = [], []
     for i, scene in enumerate(SCENES, 1):
-        credit = find_commons_image(scene["query"], i)
-        credits.append({k:v for k,v in credit.items() if k != "path"} | {"search":scene["query"]})
+        credit = find_commons_image(scene["file"], i)
+        credits.append({k:v for k,v in credit.items() if k != "path"} | {"search":scene["file"]})
         scene_paths.append(draw_scene(scene, credit["path"], i, logo_png))
     (OUT/"FUENTES_Y_LICENCIAS.json").write_text(json.dumps(credits,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (OUT/"narracion_es.txt").write_text(NARRATION+"\n",encoding="utf-8")
