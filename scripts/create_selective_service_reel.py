@@ -102,8 +102,24 @@ def find_commons_image(file_title, index):
         url = info.get("thumburl") or info.get("url")
         if not url:
             continue
-        data = requests.get(url, headers=HEADERS, timeout=30)
-        data.raise_for_status()
+        # Strip tracking parameters and retry politely if Wikimedia throttles the runner.
+        url = url.split("?", 1)[0]
+        data = None
+        for attempt in range(6):
+            try:
+                response = requests.get(url, headers={**HEADERS, "Referer": info.get("descriptionurl", "https://commons.wikimedia.org/")}, timeout=40)
+                if response.status_code == 429:
+                    time.sleep(min(8 * (attempt + 1), 40))
+                    continue
+                response.raise_for_status()
+                data = response
+                break
+            except requests.RequestException:
+                if attempt == 5:
+                    raise
+                time.sleep(min(5 * (attempt + 1), 25))
+        if data is None:
+            raise RuntimeError(f"No se pudo descargar la imagen después de varios intentos: {file_title}")
         path = OUT / f"commons_scene_{index}.jpg"
         path.write_bytes(data.content)
         with Image.open(path) as im:
