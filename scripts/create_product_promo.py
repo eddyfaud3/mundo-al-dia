@@ -175,11 +175,11 @@ def main():
         "title": "¿Te quedas sin batería? Mira esta batería externa de 20,000 mAh",
         "product": "Power Bank 20,000mAh, 20W (características anunciadas por el vendedor)",
         "retailer": "Temu",
-        "product_listing": "https://www.temu.com/goods.html?goods_id=601100163474458&sku_id=17595012134019",
+        "product_listing": "https://www.temu.com/ul/kuiper/uk1.html?subj=koc-coupon-un&_bg_fs=1&_p_jump_id=1222&_x_vst_scene=adg&adg_ctx=a-b324506a&goods_id=601100163474458&_p_rfs=1&_x_ads_channel=koc&_x_campaign=affiliate&_x_ads_csite=facebook_share&_x_ns_gid=601100163474458&show_goods_detail=1&_x_ads_sub_channel=koc_opo_facebook&_x_cid=6012995551kol_affiliate",
         "voice": voice,
         "format": "1080x1920 vertical MP4",
         "illustration_note": "La batería mostrada es una ilustración genérica, no una fotografía del producto exacto.",
-        "affiliate_note": "Añadir el enlace de afiliado propio en la descripción antes de publicar. No se ha inventado ni insertado ningún código de descuento.",
+        "affiliate_note": "Enlace de afiliado proporcionado por el usuario; incluirlo en la descripción de la publicación.",
         "publishing": "No publicado automáticamente. Revisar y añadir enlace afiliado antes de publicar."
     }
     (OUT / "video-metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
@@ -188,7 +188,7 @@ def main():
         "Voz: es-MX-JorgeNeural, la misma voz configurada para los borradores anteriores.\n"
         "El dibujo del producto es ilustrativo; no representa el diseño exacto del artículo.\n"
         "Las características de 20,000mAh y 20W son las anunciadas en la ficha del vendedor y deben comprobarse antes de publicar.\n"
-        "Añadir el enlace de afiliado propio en la descripción. No se publicó en Facebook ni en Instagram.\n",
+        "Enlace de afiliado del usuario guardado en video-metadata.json. No se publicó en Facebook ni en Instagram.\n",
         encoding="utf-8"
     )
     print(f"VIDEO_GENERADO={final_video}")
