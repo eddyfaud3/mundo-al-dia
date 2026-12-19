@@ -1,0 +1,46 @@
+name: Crear video promocional — Mundo al Día
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "promociones/power-bank-20000/**"
+      - "scripts/create_product_promo.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install pillow edge-tts
+
+      - name: Crear video vertical en español
+        run: |
+          python scripts/create_product_promo.py
+
+      - name: Verificar MP4
+        run: |
+          set -euo pipefail
+          test -s output-product-promo/mundo-al-dia-power-bank-promo.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt -of default=noprint_wrappers=1 output-product-promo/mundo-al-dia-power-bank-promo.mp4
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 output-product-promo/mundo-al-dia-power-bank-promo.mp4
+
+      - name: Guardar video y materiales
+        uses: actions/upload-artifact@v4
+        with:
+          name: mundo-al-dia-power-bank-promo
+          path: output-product-promo/
+          if-no-files-found: error
+          retention-days: 7
