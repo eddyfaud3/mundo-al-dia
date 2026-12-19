@@ -1,11 +1,6 @@
 name: Crear video promocional real — Mundo al Día
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/create_product_promo_real.py"
-      - ".github/workflows/product-video-promo.yml"
   workflow_dispatch:
 
 permissions:
