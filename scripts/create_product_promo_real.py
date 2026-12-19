@@ -55,7 +55,7 @@ def scrape_images():
         if ("kwcdn.com" in u or "temu.com" in u) and re.search(r'\\.(?:jpg|jpeg|png|webp)(?:[?#]|$)',u,re.I):
             u=u.split("\\u0026")[0].replace("&amp;","&")
             if u not in urls: urls.append(u)
-    for m in re.findall(r"<meta[^>]+property=['\\\"]og:image['\\\"][^>]+content=['\\\"]([^'\\\"]+)",html,re.I):
+    for m in re.findall(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)',html,re.I):
         if m not in urls: urls.insert(0,unescape(m))
     if not urls: raise RuntimeError("No se pudieron obtener fotos del producto desde la ficha de Temu.")
     ASSETS.mkdir(parents=True,exist_ok=True)
