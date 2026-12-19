@@ -1,11 +1,11 @@
-name: Crear video promocional — Mundo al Día
+name: Crear video promocional real — Mundo al Día
 
 on:
   push:
     branches: [main]
     paths:
-      - "promociones/power-bank-20000/**"
-      - "scripts/create_product_promo.py"
+      - "scripts/create_product_promo_real.py"
+      - ".github/workflows/product-video-promo.yml"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   create-promo:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -26,21 +26,22 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pillow edge-tts
 
-      - name: Crear video vertical en español
-        run: |
-          python scripts/create_product_promo.py
+      - name: Crear video con fotos de la ficha exacta de Temu
+        run: python scripts/create_product_promo_real.py
 
-      - name: Verificar MP4
+      - name: Verificar MP4 y audio
         run: |
           set -euo pipefail
           test -s output-product-promo/mundo-al-dia-power-bank-promo.mp4
+          test -s output-product-promo/narracion_es.mp3
           ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt -of default=noprint_wrappers=1 output-product-promo/mundo-al-dia-power-bank-promo.mp4
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 output-product-promo/mundo-al-dia-power-bank-promo.mp4
+          python -c "import json; d=json.load(open('output-product-promo/video-metadata.json')); assert d['images'].startswith('Fotos descargadas')"
 
       - name: Guardar video y materiales
         uses: actions/upload-artifact@v4
         with:
-          name: mundo-al-dia-power-bank-promo
+          name: mundo-al-dia-power-bank-promo-fotos-reales
           path: output-product-promo/
           if-no-files-found: error
           retention-days: 7
