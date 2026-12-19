@@ -101,7 +101,9 @@ def make_frame(photo,idx,title,body,path,total):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    photos=scrape_images()
+    local_dir=Path("promociones/power-bank-20000/images")
+    local_photos=sorted([p for p in local_dir.glob("*") if p.suffix.lower() in {".jpg",".jpeg",".png",".webp"}])
+    photos=local_photos if local_photos else scrape_images()
     voice="es-MX-JorgeNeural"
     clips=[]; audios=[]; durations=[]
     for i,(scene,narration) in enumerate(zip(SCENES,VOICE),1):
