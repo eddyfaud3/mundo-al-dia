@@ -58,3 +58,5 @@ jobs:
           path: mundo-al-dia-cuba-una-sola-voz.mp3
           if-no-files-found: error
           retention-days: 14
+
+# Generación ejecutada directamente en GitHub Actions, sin Railway.
