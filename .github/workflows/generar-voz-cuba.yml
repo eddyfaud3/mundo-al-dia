@@ -1,0 +1,60 @@
+name: Generar voz noticia Cuba
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/generar-voz-cuba.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generar-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar voz TTS gratuita
+        run: python -m pip install --upgrade pip edge-tts
+      - name: Generar una sola narración en español
+        run: |
+          python - <<'PY'
+          import asyncio
+          import edge_tts
+
+          texto = """La tensión entre Estados Unidos y Cuba ha alcanzado un nuevo nivel.
+
+          El lunes veintiocho de diciembre, fuerzas estadounidenses realizaron ataques aéreos contra instalaciones de un astillero naval en La Habana, según reportes de Reuters y Associated Press.
+
+          El presidente Donald Trump afirmó que la operación tenía como objetivo instalaciones vinculadas a un supuesto programa cubano de drones y misiles. Sin embargo, no presentó pruebas públicas que demostraran que ese programa representaba una amenaza directa para Estados Unidos.
+
+          El Gobierno cubano rechazó la justificación de Washington. El presidente Miguel Díaz-Canel condenó los ataques, mientras las autoridades cubanas informaron de una persona herida y anunciaron la ruptura de las relaciones diplomáticas con Estados Unidos.
+
+          La situación aumenta la preocupación internacional y deja una pregunta clave: ¿podrán ambos países evitar una escalada aún mayor?
+
+          Esta es una noticia en desarrollo. Seguiremos atentos a la información confirmada.
+
+          Mundo al Día. El mundo, al día."""
+          async def main():
+              voz = edge_tts.Communicate(
+                  texto,
+                  voice="es-MX-JorgeNeural",
+                  rate="-3%",
+                  volume="+0%",
+                  pitch="-1Hz"
+              )
+              await voz.save("mundo-al-dia-cuba-una-sola-voz.mp3")
+          asyncio.run(main())
+          PY
+      - name: Guardar audio MP3
+        uses: actions/upload-artifact@v4
+        with:
+          name: voz-noticia-cuba
+          path: mundo-al-dia-cuba-una-sola-voz.mp3
+          if-no-files-found: error
+          retention-days: 14
