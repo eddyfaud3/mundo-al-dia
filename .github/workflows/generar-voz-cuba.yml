@@ -1,4 +1,4 @@
-name: Generar voz noticia Cuba
+name: Generar voz noticia Cuba - 29 diciembre
 
 on:
   push:
@@ -27,17 +27,17 @@ jobs:
           import asyncio
           import edge_tts
 
-          texto = """La tensión entre Estados Unidos y Cuba ha alcanzado un nuevo nivel.
+          texto = """La tensión entre Estados Unidos y Cuba vuelve a ocupar los titulares internacionales.
 
-          El lunes veintiocho de diciembre, fuerzas estadounidenses realizaron ataques aéreos contra instalaciones de un astillero naval en La Habana, según reportes de Reuters y Associated Press.
+          El lunes veintiocho de diciembre, fuerzas estadounidenses atacaron un astillero naval en La Habana. La administración de Donald Trump sostiene que el lugar estaba relacionado con un supuesto programa cubano de drones y misiles. Sin embargo, hasta ahora, Washington no ha presentado públicamente pruebas convincentes de una amenaza inminente contra Estados Unidos.
 
-          El presidente Donald Trump afirmó que la operación tenía como objetivo instalaciones vinculadas a un supuesto programa cubano de drones y misiles. Sin embargo, no presentó pruebas públicas que demostraran que ese programa representaba una amenaza directa para Estados Unidos.
+          El Gobierno cubano rechazó esas acusaciones y condenó la operación. La Habana también rompió los vínculos diplomáticos que aún mantenía con Washington.
 
-          El Gobierno cubano rechazó la justificación de Washington. El presidente Miguel Díaz-Canel condenó los ataques, mientras las autoridades cubanas informaron de una persona herida y anunciaron la ruptura de las relaciones diplomáticas con Estados Unidos.
+          Este martes, el Consejo de Seguridad de Naciones Unidas celebró una reunión de emergencia solicitada por Cuba. El secretario general, António Guterres, expresó preocupación por la escalada y pidió respeto al derecho internacional y moderación.
 
-          La situación aumenta la preocupación internacional y deja una pregunta clave: ¿podrán ambos países evitar una escalada aún mayor?
+          La crisis abre una pregunta urgente: ¿podrán Washington y La Habana evitar una nueva escalada en el Caribe?
 
-          Esta es una noticia en desarrollo. Seguiremos atentos a la información confirmada.
+          Seguiremos informando con datos confirmados.
 
           Mundo al Día. El mundo, al día."""
           async def main():
@@ -48,15 +48,13 @@ jobs:
                   volume="+0%",
                   pitch="-1Hz"
               )
-              await voz.save("mundo-al-dia-cuba-una-sola-voz.mp3")
+              await voz.save("mundo-al-dia-cuba-29-diciembre.mp3")
           asyncio.run(main())
           PY
       - name: Guardar audio MP3
         uses: actions/upload-artifact@v4
         with:
-          name: voz-noticia-cuba
-          path: mundo-al-dia-cuba-una-sola-voz.mp3
+          name: voz-cuba-29-diciembre
+          path: mundo-al-dia-cuba-29-diciembre.mp3
           if-no-files-found: error
           retention-days: 14
-
-# Generación ejecutada directamente en GitHub Actions, sin Railway.
