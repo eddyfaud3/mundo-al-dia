@@ -1,6 +1,7 @@
 name: Generar Reel especial — ONU y Cuba
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -42,9 +43,9 @@ jobs:
               "--source-url", request["source_url"],
           ], check=True)
           Path("video-draft-output/FUENTES.txt").write_text(
-              "FUENTES EDITORIALES\\nReuters, 30 de diciembre de 2026:\\n" +
-              request["source_url"] + "\\n\\n" +
-              "Las imágenes extraídas del artículo requieren revisión de derechos antes de publicar.\\n",
+              "FUENTES EDITORIALES\nReuters, 30 de diciembre de 2026:\n" +
+              request["source_url"] + "\n\n" +
+              "Las imágenes extraídas del artículo requieren revisión de derechos antes de publicar.\n",
               encoding="utf-8"
           )
           PY
