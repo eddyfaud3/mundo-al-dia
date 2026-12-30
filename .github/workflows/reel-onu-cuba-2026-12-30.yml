@@ -48,6 +48,18 @@ jobs:
           )
           PY
 
+      - name: Convertir MP4 a H.264 compatible con iPhone
+        run: |
+          set -euo pipefail
+          input="video-draft-output/mundo-al-dia-video-original.mp4"
+          output="video-draft-output/mundo-al-dia-video-h264.mp4"
+          test -s "$input"
+          ffmpeg -hide_banner -loglevel error -y -i "$input" \
+            -map 0:v:0 -map 0:a:0 -c:v libx264 -profile:v baseline -level 4.0 \
+            -pix_fmt yuv420p -r 30 -crf 22 -preset medium \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
+          mv "$output" "$input"
+
       - name: Verificar MP4 para iPhone
         run: |
           set -euo pipefail
