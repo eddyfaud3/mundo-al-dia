@@ -1,10 +1,13 @@
 {
-  "title": "ONU CONDENA LOS ATAQUES DE EE. UU. CONTRA CUBA",
-  "summary": "Diez expertos independientes vinculados al Consejo de Derechos Humanos de la ONU condenaron los ataques estadounidenses contra instalaciones militares en La Habana y los calificaron como una violación de la Carta de Naciones Unidas. Donald Trump defendió la operación alegando una amenaza relacionada con un supuesto programa cubano de drones y misiles. Los expertos pidieron evitar nuevos ataques. Reino Unido y Francia no respaldaron la operación en una reunión de emergencia del Consejo de Seguridad.",
-  "narration": "Crece la presión internacional tras los ataques de Estados Unidos contra instalaciones militares en Cuba. Diez expertos independientes vinculados al Consejo de Derechos Humanos de Naciones Unidas condenaron la operación y la calificaron como una violación de la Carta de la ONU. Los especialistas señalaron que la posesión de armas, por sí sola, no demuestra que exista un ataque armado ni una amenaza que justifique el uso unilateral de la fuerza. El presidente Donald Trump defendió la operación alegando que buscaba neutralizar un supuesto programa cubano de drones y misiles. Los expertos pidieron a Washington que evite nuevos ataques y advirtieron sobre el riesgo de imponer cambios políticos mediante la fuerza militar. Además, Reino Unido y Francia no respaldaron los ataques durante una reunión de emergencia del Consejo de Seguridad. La tensión continúa. ¿Crees que esta crisis debe resolverse mediante el diálogo o que Estados Unidos tiene razones para actuar? Te leemos en los comentarios. Mundo al Día. El mundo, al día.",
-  "source_url": "https://www.reuters.com/world/americas/un-experts-condemn-us-military-strikes-cuba-2026-12-30/",
-  "photo_source_url": "https://web-production-d4d45.up.railway.app/article?sort=newest&source=reuters&title=UN+experts+condemn+US+military+strikes+on+Cuba&url=https%3A%2F%2Fwww.reuters.com%2Fworld%2Famericas%2Fun-experts-condemn-us-military-strikes-cuba-2026-12-30%2F",
-  "build_revision": "retry-2",
+  "title": "EL PAPA LEÓN XIV PIDE DIÁLOGO URGENTE ENTRE EE. UU. Y CUBA",
+  "summary": "El papa León XIV pidió a Estados Unidos y Cuba abrir un diálogo sincero y constructivo para evitar una nueva escalada. El pontífice dijo que el bienestar del pueblo cubano debe guiar cualquier decisión y reclamó respeto a la dignidad humana, los derechos humanos, las libertades civiles y la soberanía nacional.",
+  "narration": "El papa León catorce hizo un llamado urgente a Estados Unidos y Cuba para que inicien un diálogo sincero y constructivo. Durante su audiencia general de este miércoles, el pontífice dijo que sigue con profunda preocupación la situación y advirtió que nuevas acciones podrían empeorar las difíciles condiciones que enfrenta la población cubana. León catorce pidió que el bienestar del pueblo cubano esté en el centro de todas las decisiones. También llamó a superar la violencia y avanzar por un camino de diálogo y paz, con respeto a la dignidad humana, los derechos humanos, las libertades civiles y la soberanía nacional. Su mensaje llega después de los ataques militares estadounidenses contra instalaciones en La Habana, que han elevado la tensión entre ambos países. Washington defendió la operación por razones de seguridad, mientras Cuba la condenó. La pregunta ahora es si las dos partes podrán evitar una nueva escalada. ¿Crees que el diálogo puede resolver esta crisis? Te leemos en los comentarios. Mundo al Día. El mundo, al día.",
+  "source_url": "https://www.vaticannews.va/en/pope/news/2026-12/pope-leo-xiv-appeal-cuba-us-attack-peace-population-dialogue.html",
+  "photo_source_url": "https://www.vaticannews.va/en/pope/news/2026-12/pope-leo-xiv-appeal-cuba-us-attack-peace-population-dialogue.html",
+  "additional_sources": [
+    "https://apnews.com/article/9bccb4dea0beeb827ea956235acda35c",
+    "https://www.investing.com/news/world-news/pope-leo-calls-for-sincere-and-constructive-uscuba-talks-after-airstrikes-5107182"
+  ],
   "format": "simple-photo-only",
-  "revision": "h264-fix-1"
+  "revision": "pope-cuba-2026-12-30-v1"
 }
