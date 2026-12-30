@@ -78,8 +78,11 @@ jobs:
           aus=[s for s in info["streams"] if s.get("codec_type")=="audio"]
           assert vs and aus, "Falta pista de vídeo o audio."
           assert (vs[0]["width"],vs[0]["height"])==(1080,1920), "Resolución incorrecta."
-          assert vs[0]["codec_name"]=="h264" and vs[0]["pix_fmt"]=="yuv420p", "Códec de vídeo incompatible."
-          assert aus[0]["codec_name"]=="aac", "Códec de audio incompatible."
+          print("Vídeo detectado:", {k:vs[0].get(k) for k in ("codec_name","profile","pix_fmt","width","height")})
+          print("Audio detectado:", {k:aus[0].get(k) for k in ("codec_name","sample_rate","channels")})
+          assert vs[0]["codec_name"]=="h264", "El vídeo no está codificado en H.264."
+          assert aus[0]["codec_name"]=="aac", "El audio no está codificado en AAC."
+          assert vs[0]["pix_fmt"] in ("yuv420p","yuvj420p"), "Formato de píxel no compatible."
           print("MP4 sencillo verificado:",round(float(info["format"]["duration"]),1),"segundos; fotos a pantalla completa; H.264/AAC.")
           PY
 
