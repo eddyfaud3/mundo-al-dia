@@ -1,4 +1,4 @@
-name: Generar Reel sencillo — ONU y Cuba
+name: Generar Reel sencillo — llamado del Papa por Cuba
 
 on:
   workflow_dispatch:
@@ -40,12 +40,15 @@ jobs:
               "--narration", request["narration"],
               "--source-url", request.get("photo_source_url", request["source_url"]),
           ], check=True)
-          Path("video-draft-output/FUENTES.txt").write_text(
-              "Fuente editorial: Reuters, 30 de diciembre de 2026:\n" +
-              request["source_url"] + "\n\n" +
-              "Las fotos se recuperan de la página espejo de la noticia. Revisar atribución y derechos "
-              "de reutilización antes de publicar.\n", encoding="utf-8"
-          )
+          lines = [
+              "Fuentes de verificación:",
+              request["source_url"],
+              *request.get("additional_sources", []),
+              "",
+              "Fotografías: extraídas de la página fuente indicada para imágenes.",
+              "Verificar atribución y derechos de reutilización antes de publicar.",
+          ]
+          Path("video-draft-output/FUENTES.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
 
       - name: Convertir MP4 a H.264 compatible con iPhone
@@ -83,7 +86,7 @@ jobs:
       - name: Guardar el Reel como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: mundo-al-dia-reel-onu-cuba-sencillo
+          name: mundo-al-dia-reel-papa-cuba-2026-12-30
           path: video-draft-output/
           if-no-files-found: error
           retention-days: 7
