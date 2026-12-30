@@ -1,0 +1,91 @@
+name: Generar Reel especial — ONU y Cuba
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/video-requests/onu-cuba-2026-12-30.json"
+
+permissions:
+  contents: read
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas de vídeo y voz
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade pillow edge-tts CairoSVG
+
+      - name: Crear vídeo vertical con la voz habitual
+        env:
+          MUNDO_AL_DIA_TTS_VOICE: es-MX-JorgeNeural
+          MUNDO_AL_DIA_TTS_RATE: "-8%"
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          request = json.loads(Path(".github/video-requests/onu-cuba-2026-12-30.json").read_text(encoding="utf-8"))
+          subprocess.run([
+              "python", "scripts/create_video_draft.py",
+              "--title", request["title"],
+              "--summary", request["summary"],
+              "--narration", request["narration"],
+              "--source-url", request["source_url"],
+          ], check=True)
+          Path("video-draft-output/FUENTES.txt").write_text(
+              "FUENTES EDITORIALES\\nReuters, 30 de diciembre de 2026:\\n" +
+              request["source_url"] + "\\n\\n" +
+              "Las imágenes extraídas del artículo requieren revisión de derechos antes de publicar.\\n",
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Convertir MP4 para iPhone y Safari
+        run: |
+          set -euo pipefail
+          input="video-draft-output/mundo-al-dia-video-original.mp4"
+          output="video-draft-output/mundo-al-dia-video-compatible.mp4"
+          test -s "$input"
+          ffmpeg -y -i "$input" \\
+            -c:v libx264 -profile:v baseline -level 4.0 -pix_fmt yuv420p \\
+            -r 30 -crf 23 -preset medium \\
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \\
+            -movflags +faststart "$output"
+          mv "$output" "$input"
+
+      - name: Verificar imagen, narración y MP4
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          video=Path("video-draft-output/mundo-al-dia-video-original.mp4")
+          audio=Path("video-draft-output/narracion_es.mp3")
+          assert video.is_file() and video.stat().st_size > 10000, "Falta el MP4."
+          assert audio.is_file() and audio.stat().st_size > 1000, "Falta la narración."
+          info=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)],text=True))
+          vs=[s for s in info["streams"] if s.get("codec_type")=="video"]
+          aus=[s for s in info["streams"] if s.get("codec_type")=="audio"]
+          assert vs and aus, "Falta pista de vídeo o audio."
+          assert (vs[0]["width"],vs[0]["height"])==(1080,1920), "Resolución incorrecta."
+          assert vs[0]["codec_name"]=="h264" and vs[0]["pix_fmt"]=="yuv420p", "Códec de vídeo incompatible."
+          assert aus[0]["codec_name"]=="aac", "Códec de audio incompatible."
+          print("MP4 verificado:",round(float(info["format"]["duration"]),1),"segundos; 1080x1920; H.264/AAC.")
+          PY
+
+      - name: Guardar el Reel como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mundo-al-dia-reel-onu-cuba-2026-12-30
+          path: video-draft-output/
+          if-no-files-found: error
+          retention-days: 7
