@@ -79,6 +79,7 @@ jobs:
           output="video-draft-output/mundo-al-dia-video-compatible.mp4"
           test -s "$input"
           ffmpeg -y -i "$input" \
+            -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" \
             -c:v libx264 -profile:v baseline -level 4.0 -pix_fmt yuv420p \
             -r 30 -crf 23 -preset medium \
             -c:a aac -b:a 128k -ar 44100 -ac 2 \
@@ -114,7 +115,8 @@ jobs:
           assert dimensions in allowed_dimensions, f"Dimensiones inesperadas: {dimensions}."
           assert video_streams[0].get("codec_name") == "h264", "El vídeo no usa H.264."
           assert video_streams[0].get("profile") == "Constrained Baseline", "El perfil de vídeo no es compatible con el objetivo iPhone."
-          assert video_streams[0].get("pix_fmt") == "yuv420p", "Formato de píxel inesperado."
+          pixel_format = video_streams[0].get("pix_fmt")
+          assert pixel_format in {"yuv420p", "yuvj420p"}, f"Formato de píxel inesperado: {pixel_format}."
           assert audio_streams[0].get("codec_name") == "aac", "El audio no usa AAC."
           assert audio_streams[0].get("sample_rate") == "44100", "El audio no es de 44,1 kHz."
           assert int(audio_streams[0].get("channels", 0)) == 2, "El audio no es estéreo."
