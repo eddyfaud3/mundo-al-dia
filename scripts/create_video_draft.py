@@ -303,12 +303,81 @@ def draw_scene(path, title, body, index, total, end_card=False):
     im.save(path, quality=95)
 
 
+def create_from_source_clip(title, summary, narration, source_url, video_url):
+    """Use the supplied real video, mute its original audio, loop it to narration length, and add Spanish TTS."""
+    parsed = urllib.parse.urlparse(video_url)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise RuntimeError("La URL del vídeo debe ser HTTPS y pública (Cloudinary).")
+    req = urllib.request.Request(video_url, headers={"User-Agent": "Mozilla/5.0 MundoAlDia"})
+    clip = OUT / "video_fuente_original.mov"
+    with urllib.request.urlopen(req, timeout=90) as response:
+        if response.status != 200:
+            raise RuntimeError(f"No se pudo descargar el vídeo original: HTTP {response.status}")
+        with clip.open("wb") as target:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                target.write(chunk)
+    if not clip.is_file() or clip.stat().st_size < 10000:
+        raise RuntimeError("El vídeo descargado está vacío o incompleto.")
+
+    voice = os.environ.get("MUNDO_AL_DIA_TTS_VOICE", "es-MX-JorgeNeural")
+    rate = os.environ.get("MUNDO_AL_DIA_TTS_RATE", "-8%")
+    audio = OUT / "narracion_es.mp3"
+    run(["edge-tts", "--voice", voice, f"--rate={rate}", "--pitch=-2Hz",
+         "--text", narration, "--write-media", str(audio)])
+    duration = float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(audio)
+    ], text=True).strip())
+    if duration < 5:
+        raise RuntimeError("La narración generada es demasiado corta.")
+
+    # -stream_loop repeats only the source video. Mapping audio exclusively from the TTS
+    # track guarantees that the original clip's audio/voice is never included.
+    video = OUT / "mundo-al-dia-video-original.mp4"
+    run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-stream_loop", "-1", "-i", str(clip), "-i", str(audio),
+        "-map", "0:v:0", "-map", "1:a:0", "-shortest",
+        "-vf", "scale=1280:-2:flags=lanczos,setsar=1",
+        "-r", "30", "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "22", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+        "-movflags", "+faststart", str(video)
+    ])
+    (OUT / "video-metadata.json").write_text(json.dumps({
+        "title": title,
+        "caption": summary,
+        "source_url": source_url,
+        "video_source_url": video_url,
+        "original_audio_removed": True,
+        "voice": voice
+    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (OUT / "README.txt").write_text(
+        "Vídeo de fuente original para Mundo al Día.\\n"
+        f"Voz: {voice}.\\n"
+        "El audio original del clip fue excluido por completo; solo se escucha la narración TTS.\\n"
+        "El vídeo se repitió en bucle para cubrir toda la narración.\\n"
+        f"Fuente de vídeo: {video_url}\\n"
+        f"Fuente informativa: {source_url or 'No indicada'}\\n"
+        "Borrador sin publicación automática.\\n", encoding="utf-8")
+    print(f"VIDEO_GENERADO={video}")
+    print(f"VOZ_USADA={voice}")
+    print(f"DURACION_NARRACION_SEGUNDOS={duration:.1f}")
+    print("AUDIO_ORIGINAL=ELIMINADO")
+    print("VIDEO_REPETIDO=SI")
+    print("PUBLICADO=NO")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--title", required=True)
     ap.add_argument("--summary", required=True)
     ap.add_argument("--narration", required=True)
-    ap.add_argument("--source-url", required=True, help="URL HTTPS del artículo original que contiene las imágenes")
+    ap.add_argument("--source-url", default="", help="URL HTTPS de la fuente informativa (opcional para vídeo fuente)")
+    ap.add_argument("--video-url", default="", help="URL HTTPS del vídeo original (Cloudinary)")
     args = ap.parse_args()
     title = args.title.strip()
     summary = args.summary.strip()
@@ -320,6 +389,11 @@ def main():
     if len(narration) < 100 or len(narration) > 2600:
         raise SystemExit("La narración debe tener entre 100 y 2600 caracteres.")
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.video_url.strip():
+        create_from_source_clip(title, summary, narration, args.source_url.strip(), args.video_url.strip())
+        return
+    if not args.source_url.strip():
+        raise SystemExit("Indica --source-url para el modo de vídeo con imágenes del artículo.")
     # Renderizar el logo SVG oficial para integrarlo nítidamente en el vídeo.
     logo_svg = Path("public/logo-mundo-al-dia.svg")
     if not logo_svg.is_file():
