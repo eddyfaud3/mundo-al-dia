@@ -9,22 +9,27 @@ on:
         description: "Titular revisado por una persona"
         required: true
         type: string
+        default: "Kim Jong-un condena el ataque de Estados Unidos contra Cuba"
       summary:
         description: "Resumen verificado (60–1200 caracteres)"
         required: true
         type: string
+        default: "El líder norcoreano Kim Jong-un condenó la operación militar de Estados Unidos contra Cuba. También habló sobre una posible mejora de las relaciones con Washington y anunció nuevas medidas estratégicas de defensa."
       narration:
         description: "Narración en español ya revisada (100–2600 caracteres)"
         required: true
         type: string
+        default: "El líder de Corea del Norte, Kim Jong-un, condenó el ataque militar de Estados Unidos contra Cuba y calificó la operación de bárbara. Durante un discurso ante la Asamblea Popular Suprema, afirmó que Washington volvió a cruzar una línea en las relaciones internacionales. Sin embargo, también dijo que conserva buenos sentimientos hacia el presidente Donald Trump y que ambos países podrían mejorar sus relaciones si Estados Unidos abandona su política hostil hacia Corea del Norte. En el mismo discurso, anunció que dos nuevas unidades estratégicas de misiles entrarán en alerta de combate en enero de 2027. Sus declaraciones aumentan la tensión internacional. ¿Crees que esta situación podría provocar una nueva crisis internacional?"
       video_url:
         description: "URL HTTPS del vídeo original alojado en Cloudinary"
         required: true
         type: string
+        default: "https://res.cloudinary.com/dhm5rxnt/video/upload/v1798684054/file_0_0.mov"
       source_url:
         description: "URL HTTPS de la fuente informativa (opcional)"
         required: false
         type: string
+        default: ""
       publish_video:
         description: "Publicar en Facebook e Instagram (déjalo apagado durante las pruebas)"
         required: true
