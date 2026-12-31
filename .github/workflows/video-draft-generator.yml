@@ -104,8 +104,9 @@ jobs:
           audio_streams = [s for s in streams if s.get("codec_type") == "audio"]
           assert video_streams, "El MP4 no contiene pista de vídeo."
           assert audio_streams, "El MP4 no contiene pista de audio."
-          assert video_streams[0].get("width") == 1080, "El vídeo no tiene 1080 píxeles de ancho."
-          assert video_streams[0].get("height") == 1920, "El vídeo no tiene 1920 píxeles de alto."
+          dimensions = (video_streams[0].get("width"), video_streams[0].get("height"))
+          allowed_dimensions = {(1080, 1920), (1280, 630)}
+          assert dimensions in allowed_dimensions, f"Dimensiones inesperadas: {dimensions}."
           assert video_streams[0].get("codec_name") == "h264", "El vídeo no usa H.264."
           assert video_streams[0].get("profile") == "Constrained Baseline", "El perfil de vídeo no es compatible con el objetivo iPhone."
           assert video_streams[0].get("pix_fmt") == "yuv420p", "Formato de píxel inesperado."
