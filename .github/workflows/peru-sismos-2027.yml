@@ -17,7 +17,7 @@ on:
           https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3385.jpg
           https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3386.jpg
           https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3387.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834188/IMG_3388.jpg
+          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3388.jpg
 permissions:
   contents: read
 jobs:
