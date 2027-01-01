@@ -7,17 +7,6 @@ on:
         required: true
         type: string
         default: "Perú cerró el año 2026 con dos movimientos sísmicos reportados por el Instituto Geofísico del Perú. El primero alcanzó una magnitud de 4.8 y tuvo su epicentro a 175 kilómetros al este de Pucallpa, en Ucayali, con una profundidad de 153 kilómetros. El segundo registró una magnitud de 4.3, a 30 kilómetros al sureste de Chivay, en Arequipa, con una profundidad de 145 kilómetros. Hasta los últimos reportes consultados, no se habían informado daños personales ni materiales. Las autoridades recomiendan mantener la calma y seguir la información oficial. Desde Mundo al Día les deseamos un feliz y próspero Año Nuevo 2027. Síguenos en nuestra página para mantenerte informado sobre las noticias más importantes del mundo. ¡Feliz Año Nuevo!"
-      photo_urls:
-        description: "Seis URL HTTPS, una por línea"
-        required: true
-        type: string
-        default: |
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3383.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3384.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3385.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3386.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3387.jpg
-          https://res.cloudinary.com/dhm5rxnt/image/upload/v1798834187/IMG_3388.jpg
 permissions:
   contents: read
 jobs:
@@ -35,10 +24,9 @@ jobs:
       - name: Crear montaje simple con narración
         env:
           NARRATION: ${{ inputs.narration }}
-          PHOTO_URLS: ${{ inputs.photo_urls }}
           MUNDO_AL_DIA_TTS_VOICE: es-MX-JorgeNeural
         run: |
-          python scripts/create_simple_photo_video.py --narration "$NARRATION" --photo-urls "$PHOTO_URLS"
+          python scripts/create_simple_photo_video.py --narration "$NARRATION"
       - name: Verificar archivo
         run: |
           test -s video-draft-output/mundo-al-dia-peru-2027.mp4
