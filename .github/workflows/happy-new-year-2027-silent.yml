@@ -1,0 +1,33 @@
+name: Happy New Year 2027 - Silent Cartoon Dance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install video and drawing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil
+      - name: Render silent cartoon dance
+        run: python3 scripts/create_happy_new_year_2027.py
+      - name: Verify MP4 and confirm it has no audio
+        run: |
+          test -s happy-new-year-2027-silent.mp4
+          ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 happy-new-year-2027-silent.mp4 | grep -q . && { echo "Unexpected audio stream"; exit 1; } || true
+          ffprobe -v error -show_entries format=duration -of default=nw=1 happy-new-year-2027-silent.mp4
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-new-year-2027-silent-cartoon
+          path: happy-new-year-2027-silent.mp4
+          if-no-files-found: error
+          retention-days: 7
