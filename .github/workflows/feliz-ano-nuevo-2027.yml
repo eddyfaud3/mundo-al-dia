@@ -1,0 +1,109 @@
+name: Crear video Feliz Año Nuevo 2027 — Mundo al Día
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/feliz-ano-nuevo-2027.yml"
+      - ".github/video-requests/feliz-ano-nuevo-2027.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crear-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar FFmpeg, Pillow y Edge TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip pillow edge-tts
+
+      - name: Crear video vertical con narración en español
+        run: |
+          python - <<'PY'
+          import asyncio, json, math, random, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          import edge_tts
+
+          req=json.loads(Path(".github/video-requests/feliz-ano-nuevo-2027.json").read_text(encoding="utf-8"))
+          out=Path("video-draft-output"); out.mkdir(exist_ok=True)
+          W,H=1080,1920
+          random.seed(2027)
+          font_bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          font_reg="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          def font(path,size): return ImageFont.truetype(path,size)
+          def centered(draw,text,y,f,fill):
+              box=draw.textbbox((0,0),text,font=f,stroke_width=0)
+              draw.text(((W-(box[2]-box[0]))/2,y),text,font=f,fill=fill)
+          colors=[(8,18,48),(12,35,72),(18,24,58),(8,18,48)]
+          titles=[
+            ("¡FELIZ AÑO NUEVO!","2027"),
+            ("GRACIAS POR","SER PARTE"),
+            ("QUE LLEGUE CON","PAZ Y BENDICIONES"),
+            ("¡SEGUIMOS","CRECIENDO JUNTOS!")
+          ]
+          for idx,(line1,line2) in enumerate(titles):
+              im=Image.new("RGB",(W,H)); px=im.load()
+              top=colors[idx]
+              for y in range(H):
+                  t=y/H
+                  c=tuple(int(top[k]*(1-t)+((35,55,105)[k])*t) for k in range(3))
+                  for x in range(W): px[x,y]=c
+              d=ImageDraw.Draw(im,"RGBA")
+              for _ in range(150):
+                  x=random.randrange(W); y=random.randrange(H)
+                  r=random.randrange(3,10)
+                  col=random.choice([(255,210,90,220),(255,255,255,190),(80,190,255,180),(255,100,140,190)])
+                  d.ellipse((x-r,y-r,x+r,y+r),fill=col)
+              # Golden fireworks bursts
+              for cx,cy in [(180,350),(870,520),(220,1430),(850,1320)]:
+                  for a in range(0,360,20):
+                      rr=random.randrange(90,190)
+                      ex=cx+math.cos(math.radians(a))*rr
+                      ey=cy+math.sin(math.radians(a))*rr
+                      d.line((cx,cy,ex,ey),fill=(255,210,100,190),width=4)
+                      d.ellipse((ex-5,ey-5,ex+5,ey+5),fill=(255,240,180,240))
+              centered(d,line1,690,font(font_bold,68),(255,255,255,255))
+              centered(d,line2,810,font(font_bold,100),(255,211,91,255))
+              centered(d,"MUNDO AL DÍA",1530,font(font_bold,48),(255,255,255,245))
+              centered(d,"El mundo, al día.",1600,font(font_reg,30),(220,230,245,255))
+              im.save(out/f"escena_{idx+1}.png")
+          async def voice():
+              t=edge_tts.Communicate(req["narration"],voice=req["voice"],rate="-3%",pitch="-1Hz")
+              await t.save(str(out/"narracion_es.mp3"))
+          asyncio.run(voice())
+          # Build each scene for equal duration, then attach full narration.
+          clips=[]
+          for i in range(1,5):
+              p=out/f"escena_{i}.png"; clip=out/f"clip_{i}.mp4"
+              subprocess.run(["ffmpeg","-y","-loop","1","-i",str(p),"-t","5","-vf","scale=1080:1920,format=yuv420p","-r","30","-c:v","libx264","-preset","ultrafast",str(clip)],check=True)
+              clips.append(clip)
+          listing=out/"clips.txt"
+          listing.write_text("".join(f"file '{p.resolve()}'\n" for p in clips),encoding="utf-8")
+          silent=out/"montaje.mp4"
+          subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(listing),"-c","copy",str(silent)],check=True)
+          final=out/"Mundo-al-Dia-Feliz-2027.mp4"
+          subprocess.run(["ffmpeg","-y","-i",str(silent),"-i",str(out/"narracion_es.mp3"),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","128k","-shortest","-movflags","+faststart",str(final)],check=True)
+          print("Video creado:",final)
+          PY
+
+      - name: Verificar video para iPhone
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height -of json video-draft-output/Mundo-al-Dia-Feliz-2027.mp4
+          test -s video-draft-output/Mundo-al-Dia-Feliz-2027.mp4
+
+      - name: Entregar video descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mundo-al-dia-feliz-ano-nuevo-2027
+          path: video-draft-output/Mundo-al-Dia-Feliz-2027.mp4
+          if-no-files-found: error
+          retention-days: 7
