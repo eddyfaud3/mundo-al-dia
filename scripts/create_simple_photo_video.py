@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, os, subprocess, urllib.request, json, re
+import argparse, os, subprocess
 from pathlib import Path
 
 OUT = Path("video-draft-output")
@@ -11,20 +11,12 @@ def run(cmd):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--narration", required=True)
-    ap.add_argument("--photo-urls", required=True)
     args = ap.parse_args()
-    urls = re.findall(r"https://[^\\s]+", args.photo_urls.strip())
-    if len(urls) != 6 or any(not u.startswith("https://") for u in urls):
-        raise SystemExit("Se requieren exactamente seis URL HTTPS de fotos.")
     OUT.mkdir(exist_ok=True)
-    paths=[]
-    for i,u in enumerate(urls,1):
-        p=OUT/f"foto_{i:02d}.jpg"
-        req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 MundoAlDia"})
-        with urllib.request.urlopen(req,timeout=60) as r:
-            p.write_bytes(r.read())
-        if p.stat().st_size < 5000: raise RuntimeError(f"Foto {i} vacía o incompleta.")
-        paths.append(p)
+    paths=[Path(f"assets/peru/IMG_338{i}.jpeg") for i in (3,4,5,6,7,8)]
+    missing=[str(p) for p in paths if not p.is_file() or p.stat().st_size < 5000]
+    if missing:
+        raise SystemExit("Faltan fotos en el repositorio: " + ", ".join(missing))
     audio=OUT/"narracion_es.mp3"
     run(["edge-tts","--voice",VOICE,"--rate=-8%","--pitch=-2Hz","--text",args.narration,"--write-media",str(audio)])
     duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(audio)],text=True).strip())
