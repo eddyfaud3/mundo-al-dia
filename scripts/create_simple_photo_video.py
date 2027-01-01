@@ -13,7 +13,7 @@ def main():
     ap.add_argument("--narration", required=True)
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    paths=[Path(f"assets/peru/IMG_338{i}.jpeg") for i in (3,4,5,6,7,8)]
+    paths=[Path(f"assets/IMG_338{i}.jpeg") for i in (3,4,5,6,7,8)]
     missing=[str(p) for p in paths if not p.is_file() or p.stat().st_size < 5000]
     if missing:
         raise SystemExit("Faltan fotos en el repositorio: " + ", ".join(missing))
