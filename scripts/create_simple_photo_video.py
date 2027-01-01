@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, os, subprocess, urllib.request, json
+import argparse, os, subprocess, urllib.request, json, re
 from pathlib import Path
 
 OUT = Path("video-draft-output")
@@ -13,7 +13,7 @@ def main():
     ap.add_argument("--narration", required=True)
     ap.add_argument("--photo-urls", required=True)
     args = ap.parse_args()
-    urls = [u.strip() for u in args.photo_urls.splitlines() if u.strip()]
+    urls = re.findall(r"https://[^\\s]+", args.photo_urls.strip())
     if len(urls) != 6 or any(not u.startswith("https://") for u in urls):
         raise SystemExit("Se requieren exactamente seis URL HTTPS de fotos.")
     OUT.mkdir(exist_ok=True)
