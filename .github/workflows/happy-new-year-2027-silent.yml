@@ -1,6 +1,12 @@
 name: Happy New Year 2027 - Silent Cartoon Dance
 
 on:
+  push:
+    branches:
+      - test/video-news-workflow
+    paths:
+      - .github/workflows/happy-new-year-2027-silent.yml
+      - scripts/create_happy_new_year_2027.py
   workflow_dispatch:
 
 permissions:
@@ -22,7 +28,10 @@ jobs:
       - name: Verify MP4 and confirm it has no audio
         run: |
           test -s happy-new-year-2027-silent.mp4
-          ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 happy-new-year-2027-silent.mp4 | grep -q . && { echo "Unexpected audio stream"; exit 1; } || true
+          if ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 happy-new-year-2027-silent.mp4 | grep -q .; then
+            echo "Unexpected audio stream"
+            exit 1
+          fi
           ffprobe -v error -show_entries format=duration -of default=nw=1 happy-new-year-2027-silent.mp4
       - name: Upload finished video
         uses: actions/upload-artifact@v4
